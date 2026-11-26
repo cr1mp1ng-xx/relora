@@ -7,6 +7,7 @@
 @endsection
 
 @php
+    // Menu "Riwayat Aktifitas"
     $menu = [
         ['judul' => 'Barang Saya',       'ket' => 'Barang yang kamu unggah',            'href' => route('barang.saya'), 'badge' => $jumlahBarang, 'warna' => 'bg-emerald-100 text-[#076653]'],
         ['judul' => 'Chat',              'ket' => 'Tanya barang & atur COD',            'href' => '#',                  'badge' => $chatBaru,     'warna' => 'bg-rose-500 text-white'],
@@ -19,10 +20,15 @@
 <div class="grid lg:grid-cols-[5fr_7fr] gap-8 lg:gap-10 lg:px-8 items-start">
     <section class="bg-white rounded-[28px] border border-slate-100 shadow-sm p-6 sm:p-9">
         <div class="flex items-center gap-5">
+            {{-- Foto profil (kalau belum ada foto, tampil huruf pertama nama) --}}
             <div class="shrink-0 w-[104px] h-[104px] rounded-full border-4 border-emerald-400 p-1">
-                <div class="brand-grad w-full h-full rounded-full flex items-center justify-center text-4xl font-bold text-[#0C342C]">
-                    {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
-                </div>
+                @if ($user->foto_profil)
+                    <img src="{{ asset($user->foto_profil) }}" alt="Foto profil {{ $user->name }}" class="w-full h-full rounded-full object-cover">
+                @else
+                    <div class="brand-grad w-full h-full rounded-full flex items-center justify-center text-4xl font-bold text-[#0C342C]">
+                        {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
+                    </div>
+                @endif
             </div>
 
             <div class="min-w-0">
@@ -63,7 +69,7 @@
             @endforeach
         </div>
 
-        <a href="#" class="mt-9 flex items-center justify-center gap-2.5 h-16 rounded-2xl bg-[#0F5C50] text-lg font-medium text-white hover:bg-[#0B4A40] transition">
+        <a href="{{ route('profil.edit') }}" class="mt-9 flex items-center justify-center gap-2.5 h-16 rounded-2xl bg-[#0F5C50] text-lg font-medium text-white hover:bg-[#0B4A40] transition">
             <x-icon name="pencil" class="w-5 h-5" :filled="true" /> Edit Profile
         </a>
     </section>

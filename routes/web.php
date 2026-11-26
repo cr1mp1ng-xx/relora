@@ -29,6 +29,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/{item}', [WishlistController::class, 'toggle'])->name('wishlist.toggle')->whereNumber('item');
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+    Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::patch('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat');
     Route::get('/chat/mulai/{item}', [ChatController::class, 'mulai'])->name('chat.mulai')->whereNumber('item');
