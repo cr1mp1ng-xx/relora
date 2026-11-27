@@ -1,18 +1,26 @@
-// Halaman Edit Profil: pratinjau foto, pilihan kota mengikuti provinsi, format nomor telepon saja untuk bagian ini
+// Halaman Edit Profil: pratinjau foto, pilihan kota mengikuti provinsi, format nomor telepon
 const $ = (id) => document.getElementById(id);
 
 const form = $('form-profil');
-const wilayah = JSON.parse(form.dataset.wilayah);
+const wilayah = form?.dataset.wilayah ? JSON.parse(form.dataset.wilayah) : {};
 
 // Foto profil: klik kamera, pilih foto, langsung tampil sebagai pratinjau
 const inputFoto = $('foto');
 const preview = $('foto-preview');
 const inisial = $('foto-inisial');
 const pesanFoto = $('foto-pesan');
+let objectUrlAktif = null;
 
 function pesan(teks) {
     pesanFoto.textContent = teks;
     pesanFoto.classList.toggle('hidden', !teks);
+}
+
+function bersihkanObjectUrl() {
+    if (objectUrlAktif) {
+        URL.revokeObjectURL(objectUrlAktif);
+        objectUrlAktif = null;
+    }
 }
 
 $('btn-foto').addEventListener('click', () => inputFoto.click());
@@ -31,7 +39,9 @@ inputFoto.addEventListener('change', () => {
         return pesan('Ukuran foto maksimal 2 MB.');
     }
 
-    preview.src = URL.createObjectURL(file);
+    bersihkanObjectUrl();
+    objectUrlAktif = URL.createObjectURL(file);
+    preview.src = objectUrlAktif;
     preview.classList.remove('hidden');
     inisial.classList.add('hidden');
 });
@@ -41,21 +51,37 @@ const nama = $('name');
 nama.addEventListener('input', () => {
     const teks = nama.value.trim();
     $('nama-tampil').textContent = teks || 'Nama Pengguna';
-    inisial.textContent = (teks.charAt(0) || '?').toUpperCase();
+    if (!preview.src || preview.classList.contains('hidden')) {
+        inisial.textContent = (teks.charAt(0) || '?').toUpperCase();
+    }
 });
 
-// Lokasi: pilihan kota mengikuti provinsi yang di set awal
+// Lokasi: pilihan kota mengikuti provinsi yang dipilih
 const provinsi = $('provinsi');
 const kota = $('kota');
 
-provinsi.addEventListener('change', () => {
+function isiKota(provDipilih, kotaDipilih = '') {
+    const daftar = wilayah[provDipilih] || [];
     kota.innerHTML = '';
-    (wilayah[provinsi.value] || []).forEach((n) => {
+
+    daftar.forEach((n) => {
         const opsi = document.createElement('option');
         opsi.value = n;
         opsi.textContent = n;
+        if (n === kotaDipilih) {
+            opsi.selected = true;
+        }
         kota.appendChild(opsi);
     });
+}
+
+provinsi.addEventListener('change', () => {
+    isiKota(provinsi.value);
+    kota.dataset.kotaTerpilih = kota.value;
+});
+
+kota.addEventListener('change', () => {
+    kota.dataset.kotaTerpilih = kota.value;
 });
 
 // Nomor telepon: hanya angka saja, ditulis per 4 digit (0812 3456 7890)
@@ -67,13 +93,19 @@ function formatTelepon() {
 telepon.addEventListener('input', formatTelepon);
 formatTelepon();
 
-// Simpan: cegah klik ganda, jadi hanya sekali klik saja
+// Simpan: cegah klik ganda, lalu pulihkan saat kembali ke halaman (bfcache)
 const tombol = $('btn-simpan');
 form.addEventListener('submit', () => {
     tombol.disabled = true;
     tombol.classList.add('opacity-70', 'cursor-not-allowed');
 });
+
 addEventListener('pageshow', () => {
     tombol.disabled = false;
     tombol.classList.remove('opacity-70', 'cursor-not-allowed');
+    const kotaAwal = kota.dataset.kotaTerpilih || kota.value;
+    isiKota(provinsi.value, kotaAwal);
+    formatTelepon();
 });
+
+addEventListener('pagehide', bersihkanObjectUrl);
